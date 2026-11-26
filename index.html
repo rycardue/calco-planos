@@ -629,13 +629,13 @@
   async function detectarTomas(video){
     const dur = video.duration;
     if (!isFinite(dur) || dur <= 0) throw new Error("el vídeo no tiene una duración válida");
-    const maxMuestras = 300;
-    const paso = Math.max(0.25, dur / maxMuestras);
+    const maxMuestras = 1500;
+    const paso = Math.max(0.2, dur / maxMuestras);
     const diffCanvas = document.createElement("canvas");
     diffCanvas.width = 48; diffCanvas.height = 27;
     const dctx = diffCanvas.getContext("2d", { willReadFrequently: true });
     let prevData = null;
-    const cortes = [0];
+    const muestras = []; // { t, diffProm }
     const nMuestras = Math.ceil(dur / paso);
     let i = 0;
     for (let t = 0; t < dur; t += paso) {
@@ -647,14 +647,26 @@
         for (let k = 0; k < data.length; k += 4) {
           diff += Math.abs(data[k] - prevData[k]) + Math.abs(data[k+1] - prevData[k+1]) + Math.abs(data[k+2] - prevData[k+2]);
         }
-        const diffProm = diff / (data.length / 4) / 3;
-        if (diffProm > 26 && (t - cortes[cortes.length - 1]) > 0.6) {
-          cortes.push(t);
-        }
+        muestras.push({ t, diffProm: diff / (data.length / 4) / 3 });
       }
       prevData = data;
       i++;
       mostrarProgreso("Analizando vídeo… buscando cambios de plano", (i / nMuestras) * 0.7);
+    }
+
+    // Umbral adaptado a este vídeo en concreto: un corte real es un pico muy por encima
+    // de lo normal en ESE vídeo (una cámara en mano ya mueve bastante la imagen sin cortar).
+    // Se usa el percentil 98 de sus propias diferencias en vez de un número fijo, porque
+    // el nivel de movimiento "normal" varía mucho de un vídeo a otro.
+    const valores = muestras.map(m => m.diffProm).sort((a, b) => a - b);
+    const umbral = Math.max(20, valores[Math.min(valores.length - 1, Math.floor(0.98 * valores.length))] || 20);
+    const minSeparacion = 1.5;
+
+    const cortes = [0];
+    for (const { t, diffProm } of muestras) {
+      if (diffProm > umbral && (t - cortes[cortes.length - 1]) > minSeparacion) {
+        cortes.push(t);
+      }
     }
     cortes.push(dur);
     return cortes;
@@ -671,7 +683,11 @@
         video.onloadedmetadata = resolve;
         video.onerror = () => reject(new Error("no se pudo leer este vídeo"));
       });
-      const cortes = await detectarTomas(video);
+      let cortes = await detectarTomas(video);
+      // fusiona el último tramo con el anterior si quedó demasiado corto (p. ej. un corte justo al final)
+      if (cortes.length > 2 && (cortes[cortes.length - 1] - cortes[cortes.length - 2]) < 0.6) {
+        cortes.splice(cortes.length - 2, 1);
+      }
       const capturaCanvas = document.createElement("canvas");
       capturaCanvas.width = video.videoWidth || 720;
       capturaCanvas.height = video.videoHeight || 1280;
