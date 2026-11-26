@@ -35,7 +35,10 @@
   #opacity{flex:1; width:100%;}
   #controlsRow button{background:transparent; border:none; color:#fff; font-size:20px; padding:4px 6px;}
   button{cursor:pointer;}
-  #fileInput{display:none;}
+  #fileInput, #videoInput{display:none;}
+  #progresoVideo{position:fixed; left:12px; right:12px; bottom:230px; background:rgba(0,0,0,.75); color:#fff; padding:12px 14px; border-radius:10px; font-size:13px; z-index:55; text-align:center;}
+  #progresoBarraFondo{margin-top:8px; height:6px; border-radius:4px; background:#333; overflow:hidden;}
+  #progresoBarra{height:100%; width:0%; background:var(--accent); transition:width .15s;}
 
   #shutterCol{position:fixed; right:14px; bottom:150px; display:flex; flex-direction:column; align-items:center; gap:12px; z-index:25;}
   #timer{background:rgba(0,0,0,.65); color:#ff6b6b; font-weight:700; font-size:12px; padding:4px 10px; border-radius:12px;}
@@ -48,9 +51,10 @@
 
   #drawer{position:fixed; inset:0; background:#111; z-index:40; display:flex; flex-direction:column; transform:translateY(100%); transition:transform .25s ease; padding-top:env(safe-area-inset-top,0px);}
   #drawer.open{transform:translateY(0);}
-  .drawerHeader{display:flex; align-items:center; gap:8px; padding:14px 14px 10px; border-bottom:1px solid #2a2a2a;}
-  .drawerHeader h2{font-size:16px; margin:0; flex:1;}
-  .drawerHeader button{background:#222; border:none; color:#fff; padding:8px 10px; border-radius:8px; font-size:13px;}
+  .drawerHeader{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px 14px 10px; border-bottom:1px solid #2a2a2a;}
+  .drawerHeader h2{font-size:16px; margin:0; flex-basis:100%;}
+  .drawerHeader button{background:#222; border:none; color:#fff; padding:8px 10px; border-radius:8px; font-size:12px; white-space:nowrap;}
+  .drawerHeader #btnCloseDrawer{margin-left:auto;}
   .tabs{display:flex; gap:8px; padding:10px 14px 0;}
   .tab{flex:1; background:#1b1b1b; border:none; color:#aaa; padding:10px; border-radius:10px; font-size:13px;}
   .tab.activa{background:#2a2a2a; color:#fff; font-weight:700;}
@@ -113,7 +117,8 @@
   <div id="drawer">
     <div class="drawerHeader">
       <h2 id="drawerTitulo">Planos</h2>
-      <button id="btnAdd">+ Añadir</button>
+      <button id="btnAdd">+ Fotos</button>
+      <button id="btnAddVideo">🎬 De un vídeo</button>
       <button id="btnClear">Vaciar</button>
       <button id="btnCloseDrawer">✕</button>
     </div>
@@ -127,6 +132,11 @@
   </div>
 
   <input id="fileInput" type="file" accept="image/*" multiple>
+  <input id="videoInput" type="file" accept="video/*">
+  <div id="progresoVideo" class="hidden">
+    <div id="progresoTexto">Analizando vídeo…</div>
+    <div id="progresoBarraFondo"><div id="progresoBarra"></div></div>
+  </div>
   <div id="flash"></div>
   <div id="msg" class="hidden"></div>
 
@@ -247,6 +257,10 @@
   const capturasListEl = document.getElementById("capturasList");
   const listasDisponiblesEl = document.getElementById("listasDisponibles");
   const fileInput = document.getElementById("fileInput");
+  const videoInput = document.getElementById("videoInput");
+  const progresoVideo = document.getElementById("progresoVideo");
+  const progresoTexto = document.getElementById("progresoTexto");
+  const progresoBarra = document.getElementById("progresoBarra");
   const msgEl = document.getElementById("msg");
   const opacityInput = document.getElementById("opacity");
   const btnDone = document.getElementById("btnDone");
@@ -591,6 +605,126 @@
       mostrarMensaje("No se pudieron añadir las fotos: " + e.message);
     } finally {
       fileInput.value = "";
+    }
+  });
+
+  // --- importar planos reales a partir de los cortes de un vídeo ---
+  function seekTo(video, t){
+    return new Promise((resolve) => {
+      const onSeeked = () => { video.removeEventListener("seeked", onSeeked); resolve(); };
+      video.addEventListener("seeked", onSeeked);
+      video.currentTime = t;
+    });
+  }
+
+  function mostrarProgreso(texto, fraccion){
+    progresoTexto.textContent = texto;
+    progresoBarra.style.width = Math.round(fraccion * 100) + "%";
+    progresoVideo.classList.remove("hidden");
+  }
+  function ocultarProgreso(){
+    progresoVideo.classList.add("hidden");
+  }
+
+  async function detectarTomas(video){
+    const dur = video.duration;
+    if (!isFinite(dur) || dur <= 0) throw new Error("el vídeo no tiene una duración válida");
+    const maxMuestras = 300;
+    const paso = Math.max(0.25, dur / maxMuestras);
+    const diffCanvas = document.createElement("canvas");
+    diffCanvas.width = 48; diffCanvas.height = 27;
+    const dctx = diffCanvas.getContext("2d", { willReadFrequently: true });
+    let prevData = null;
+    const cortes = [0];
+    const nMuestras = Math.ceil(dur / paso);
+    let i = 0;
+    for (let t = 0; t < dur; t += paso) {
+      await seekTo(video, t);
+      dctx.drawImage(video, 0, 0, diffCanvas.width, diffCanvas.height);
+      const data = dctx.getImageData(0, 0, diffCanvas.width, diffCanvas.height).data;
+      if (prevData) {
+        let diff = 0;
+        for (let k = 0; k < data.length; k += 4) {
+          diff += Math.abs(data[k] - prevData[k]) + Math.abs(data[k+1] - prevData[k+1]) + Math.abs(data[k+2] - prevData[k+2]);
+        }
+        const diffProm = diff / (data.length / 4) / 3;
+        if (diffProm > 26 && (t - cortes[cortes.length - 1]) > 0.6) {
+          cortes.push(t);
+        }
+      }
+      prevData = data;
+      i++;
+      mostrarProgreso("Analizando vídeo… buscando cambios de plano", (i / nMuestras) * 0.7);
+    }
+    cortes.push(dur);
+    return cortes;
+  }
+
+  async function extraerTomasDeVideo(file){
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.src = URL.createObjectURL(file);
+    try {
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = resolve;
+        video.onerror = () => reject(new Error("no se pudo leer este vídeo"));
+      });
+      const cortes = await detectarTomas(video);
+      const capturaCanvas = document.createElement("canvas");
+      capturaCanvas.width = video.videoWidth || 720;
+      capturaCanvas.height = video.videoHeight || 1280;
+      const cctx = capturaCanvas.getContext("2d");
+      const resultado = [];
+      const nTomas = cortes.length - 1;
+      for (let i = 0; i < nTomas; i++) {
+        const inicio = cortes[i], fin = cortes[i + 1];
+        const tFrame = Math.min(inicio + 0.15, Math.max(fin - 0.05, inicio));
+        await seekTo(video, Math.max(tFrame, 0));
+        cctx.drawImage(video, 0, 0, capturaCanvas.width, capturaCanvas.height);
+        const datos = capturaCanvas.toDataURL("image/jpeg", 0.85);
+        const segundos = Math.max(0.3, fin - inicio);
+        resultado.push({ datos, duracion: segundos.toFixed(1) + " s" });
+        mostrarProgreso("Sacando fotograma de la toma " + (i + 1) + "/" + nTomas, 0.7 + (i / nTomas) * 0.3);
+      }
+      return resultado;
+    } finally {
+      URL.revokeObjectURL(video.src);
+    }
+  }
+
+  document.getElementById("btnAddVideo").addEventListener("click", () => videoInput.click());
+  videoInput.addEventListener("change", async () => {
+    const file = videoInput.files && videoInput.files[0];
+    videoInput.value = "";
+    if (!file) return;
+    mostrarProgreso("Abriendo vídeo…", 0);
+    try {
+      const tomas = await extraerTomasDeVideo(file);
+      if (tomas.length === 0) { mostrarMensaje("No se detectaron tomas distintas en ese vídeo."); ocultarProgreso(); return; }
+      const yaHabia = planos.length > 0;
+      let orden = planos.length;
+      for (let i = 0; i < tomas.length; i++) {
+        await agregar(db, {
+          nombre: "Toma " + (i + 1) + " (del vídeo)",
+          datos: tomas[i].datos,
+          tipo: "image/jpeg",
+          hecho: false,
+          orden: orden++,
+          duracion: tomas[i].duracion,
+          nota: "Copia el encuadre de esta toma del vídeo original",
+        });
+      }
+      planos = await todos(db);
+      if (!yaHabia) idx = 0;
+      render();
+      ocultarProgreso();
+      drawer.classList.remove("open");
+      mostrarMensaje(tomas.length + " toma(s) detectada(s) y añadida(s) desde el vídeo.");
+    } catch (e) {
+      ocultarProgreso();
+      mostrarMensaje("No se pudo analizar el vídeo: " + e.message);
     }
   });
 
