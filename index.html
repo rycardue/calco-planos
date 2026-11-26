@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calco de planos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<style>
+  :root{
+    --bar-bg: rgba(0,0,0,.55);
+    --accent: #3ddc84;
+    --accent-dim: rgba(61,220,132,.35);
+    --danger: #e05c5c;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%; margin:0; background:#000; overflow:hidden; font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif; color:#fff; user-select:none;}
+  #cam{position:fixed; inset:0; width:100%; height:100%; object-fit:cover; background:#000;}
+  #overlayWrap{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none;}
+  #overlayImg{max-width:100%; max-height:100%; object-fit:contain; opacity:.45; pointer-events:none; will-change:transform; filter:drop-shadow(0 0 1px rgba(0,0,0,.6));}
+  #placeholder{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:0 10%; font-size:16px; color:#ccc; opacity:.9;}
+  #topBar{position:fixed; top:0; left:0; right:0; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px; background:linear-gradient(rgba(0,0,0,.65),transparent); z-index:20;}
+  #counter{font-weight:700; font-size:15px; background:var(--bar-bg); padding:5px 10px; border-radius:20px;}
+  #filename{flex:1; font-size:13px; color:#ddd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #pendientes{font-size:12px; color:#aaa;}
+  #btnList{background:var(--bar-bg); border:none; color:#fff; font-size:18px; border-radius:50%; width:38px; height:38px; flex-shrink:0;}
+  #bottomBar{position:fixed; bottom:0; left:0; right:0; z-index:20; padding:0 10px calc(env(safe-area-inset-bottom,0px) + 8px); background:linear-gradient(transparent,rgba(0,0,0,.7));}
+  #navRow{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  #navRow button{flex:1; padding:14px 0; font-size:16px; border:none; border-radius:12px; background:var(--bar-bg); color:#fff; font-weight:600;}
+  #btnDone{background:var(--accent-dim); color:#eafff2;}
+  #btnDone.on{background:var(--accent); color:#06331a;}
+  #controlsRow{display:flex; align-items:center; gap:10px; background:var(--bar-bg); border-radius:12px; padding:8px 12px;}
+  #controlsRow label{display:flex; align-items:center; gap:8px; font-size:12px; color:#ccc; flex:1;}
+  #opacity{flex:1; width:100%;}
+  #controlsRow button{background:transparent; border:none; color:#fff; font-size:20px; padding:4px 6px;}
+  button{cursor:pointer;}
+  #fileInput{display:none;}
+  #drawer{position:fixed; inset:0; background:#111; z-index:40; display:flex; flex-direction:column; transform:translateY(100%); transition:transform .25s ease; padding-top:env(safe-area-inset-top,0px);}
+  #drawer.open{transform:translateY(0);}
+  .drawerHeader{display:flex; align-items:center; gap:8px; padding:14px 14px 10px; border-bottom:1px solid #2a2a2a;}
+  .drawerHeader h2{font-size:16px; margin:0; flex:1;}
+  .drawerHeader button{background:#222; border:none; color:#fff; padding:8px 12px; border-radius:8px; font-size:13px;}
+  #thumbs{flex:1; overflow-y:auto; padding:10px;}
+  .thumbRow{display:flex; align-items:center; gap:12px; padding:10px 6px; border-bottom:1px solid #1f1f1f;}
+  .thumbRow img{width:56px; height:56px; object-fit:cover; border-radius:8px; background:#222; flex-shrink:0;}
+  .thumbRow .nombre{flex:1; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .thumbRow.activa{background:#1a2b22;}
+  .thumbRow .check{width:26px; height:26px; border-radius:50%; border:2px solid #555; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:14px;}
+  .thumbRow.hecho .check{background:var(--accent); border-color:var(--accent); color:#06331a;}
+  #vacio{padding:30px 14px; text-align:center; color:#888; font-size:14px;}
+  #msg{position:fixed; left:12px; right:12px; bottom:120px; background:var(--danger); color:#fff; padding:12px 14px; border-radius:10px; font-size:13px; z-index:50; text-align:center;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+  <video id="cam" autoplay playsinline muted></video>
+  <div id="overlayWrap">
+    <img id="overlayImg" alt="">
+    <div id="placeholder">Pulsa ☰ y añade los planos que tienes que grabar.<br>Luego aparecerán aquí, delante de la cámara, como calco.</div>
+  </div>
+
+  <div id="topBar">
+    <span id="counter">0 / 0</span>
+    <span id="filename">Sin planos</span>
+    <span id="pendientes"></span>
+    <button id="btnList">☰</button>
+  </div>
+
+  <div id="bottomBar">
+    <div id="navRow">
+      <button id="btnPrev">◀ Anterior</button>
+      <button id="btnDone">✓ Hecho</button>
+      <button id="btnNext">Siguiente ▶</button>
+    </div>
+    <div id="controlsRow">
+      <label>Opacidad <input id="opacity" type="range" min="10" max="90" value="45"></label>
+      <button id="btnReset" title="Centrar plano">⟲</button>
+      <button id="btnFlip" title="Cambiar cámara">🔄</button>
+    </div>
+  </div>
+
+  <div id="drawer">
+    <div class="drawerHeader">
+      <h2>Planos</h2>
+      <button id="btnAdd">+ Añadir</button>
+      <button id="btnClear">Vaciar</button>
+      <button id="btnCloseDrawer">✕</button>
+    </div>
+    <div id="thumbs"></div>
+  </div>
+
+  <input id="fileInput" type="file" accept="image/*" multiple>
+  <div id="msg" class="hidden"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const DB_NAME = "calco-planos";
+  const STORE = "planos";
+
+  function abrirDB(){
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          const s = db.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+          s.createIndex("orden", "orden");
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function todos(db){
+    return new Promise((resolve, reject) => {
+      const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+      req.onsuccess = () => resolve(req.result.sort((a,b) => a.orden - b.orden));
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function agregar(db, file, orden){
+    return new Promise((resolve, reject) => {
+      const req = db.transaction(STORE, "readwrite").objectStore(STORE).add({ nombre: file.name, blob: file, hecho: false, orden });
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function actualizar(db, plano){
+    return new Promise((resolve, reject) => {
+      const req = db.transaction(STORE, "readwrite").objectStore(STORE).put(plano);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function vaciar(db){
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  const cam = document.getElementById("cam");
+  const overlayWrap = document.getElementById("overlayWrap");
+  const overlayImg = document.getElementById("overlayImg");
+  const placeholder = document.getElementById("placeholder");
+  const counterEl = document.getElementById("counter");
+  const filenameEl = document.getElementById("filename");
+  const pendientesEl = document.getElementById("pendientes");
+  const drawer = document.getElementById("drawer");
+  const thumbsEl = document.getElementById("thumbs");
+  const fileInput = document.getElementById("fileInput");
+  const msgEl = document.getElementById("msg");
+  const opacityInput = document.getElementById("opacity");
+  const btnDone = document.getElementById("btnDone");
+
+  let db, planos = [], idx = 0;
+  let stream = null, facing = "environment";
+  let objectUrl = null;
+  let scale = 1, tx = 0, ty = 0;
+  const pointers = new Map();
+
+  function mostrarMensaje(texto){
+    msgEl.textContent = texto;
+    msgEl.classList.remove("hidden");
+    clearTimeout(mostrarMensaje._t);
+    mostrarMensaje._t = setTimeout(() => msgEl.classList.add("hidden"), 6000);
+  }
+
+  async function iniciarCamara(){
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+      cam.srcObject = stream;
+    } catch (e) {
+      mostrarMensaje("Sin acceso a la cámara (" + e.message + "). Esta página necesita abrirse por HTTPS o localhost.");
+    }
+  }
+
+  function aplicarTransform(){
+    overlayImg.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
+  }
+  function resetTransform(){
+    scale = 1; tx = 0; ty = 0;
+    aplicarTransform();
+  }
+
+  function render(){
+    const pendientes = planos.filter(p => !p.hecho).length;
+    counterEl.textContent = (planos.length ? (idx + 1) : 0) + " / " + planos.length;
+    pendientesEl.textContent = planos.length ? ("quedan " + pendientes) : "";
+    placeholder.classList.toggle("hidden", planos.length > 0);
+    overlayImg.classList.toggle("hidden", planos.length === 0);
+
+    if (planos.length === 0) {
+      filenameEl.textContent = "Sin planos";
+      btnDone.classList.remove("on");
+      return;
+    }
+    if (idx >= planos.length) idx = planos.length - 1;
+    const p = planos[idx];
+    filenameEl.textContent = p.nombre;
+    btnDone.classList.toggle("on", !!p.hecho);
+    btnDone.textContent = p.hecho ? "✓ Hecho" : "Marcar hecho";
+
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(p.blob);
+    overlayImg.src = objectUrl;
+    renderThumbs();
+  }
+
+  function renderThumbs(){
+    thumbsEl.innerHTML = "";
+    if (planos.length === 0) {
+      const d = document.createElement("div");
+      d.id = "vacio";
+      d.textContent = "Aún no hay planos. Pulsa “+ Añadir”.";
+      thumbsEl.appendChild(d);
+      return;
+    }
+    planos.forEach((p, i) => {
+      const row = document.createElement("div");
+      row.className = "thumbRow" + (i === idx ? " activa" : "") + (p.hecho ? " hecho" : "");
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(p.blob);
+      const nombre = document.createElement("div");
+      nombre.className = "nombre";
+      nombre.textContent = (i + 1) + ". " + p.nombre;
+      const check = document.createElement("div");
+      check.className = "check";
+      check.textContent = p.hecho ? "✓" : "";
+      row.appendChild(img);
+      row.appendChild(nombre);
+      row.appendChild(check);
+      row.addEventListener("click", () => {
+        idx = i;
+        resetTransform();
+        render();
+        drawer.classList.remove("open");
+      });
+      thumbsEl.appendChild(row);
+    });
+  }
+
+  function irA(nuevoIdx){
+    if (planos.length === 0) return;
+    idx = (nuevoIdx + planos.length) % planos.length;
+    resetTransform();
+    render();
+  }
+
+  document.getElementById("btnPrev").addEventListener("click", () => irA(idx - 1));
+  document.getElementById("btnNext").addEventListener("click", () => irA(idx + 1));
+  btnDone.addEventListener("click", async () => {
+    if (planos.length === 0) return;
+    planos[idx].hecho = !planos[idx].hecho;
+    await actualizar(db, planos[idx]);
+    const marcadoHecho = planos[idx].hecho;
+    render();
+    if (marcadoHecho) {
+      const siguientePendiente = planos.findIndex((p, i) => i > idx && !p.hecho);
+      if (siguientePendiente !== -1) irA(siguientePendiente);
+      else irA(idx + 1);
+    }
+  });
+
+  document.getElementById("btnReset").addEventListener("click", resetTransform);
+  document.getElementById("btnFlip").addEventListener("click", () => {
+    facing = facing === "environment" ? "user" : "environment";
+    iniciarCamara();
+  });
+  opacityInput.addEventListener("input", () => {
+    overlayImg.style.opacity = (opacityInput.value / 100).toString();
+  });
+
+  document.getElementById("btnList").addEventListener("click", () => {
+    renderThumbs();
+    drawer.classList.add("open");
+  });
+  document.getElementById("btnCloseDrawer").addEventListener("click", () => drawer.classList.remove("open"));
+  document.getElementById("btnAdd").addEventListener("click", () => fileInput.click());
+  document.getElementById("btnClear").addEventListener("click", async () => {
+    if (!confirm("¿Vaciar toda la lista de planos?")) return;
+    await vaciar(db);
+    planos = [];
+    idx = 0;
+    render();
+  });
+
+  fileInput.addEventListener("change", async () => {
+    const files = Array.from(fileInput.files || []);
+    if (files.length === 0) return;
+    const yaHabia = planos.length > 0;
+    let orden = planos.length;
+    for (const file of files) {
+      await agregar(db, file, orden++);
+    }
+    planos = await todos(db);
+    fileInput.value = "";
+    if (!yaHabia) idx = 0;
+    render();
+    drawer.classList.remove("open");
+  });
+
+  // --- arrastrar / pellizcar para encajar el calco sobre la cámara ---
+  function distancia(a, b){
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  let pinchInicial = null;
+
+  overlayWrap.addEventListener("pointerdown", (e) => {
+    overlayWrap.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const [a, b] = Array.from(pointers.values());
+      pinchInicial = { dist: distancia(a, b), scale };
+    }
+  });
+  overlayWrap.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const curr = { x: e.clientX, y: e.clientY };
+    pointers.set(e.pointerId, curr);
+
+    if (pointers.size === 1) {
+      tx += curr.x - prev.x;
+      ty += curr.y - prev.y;
+      aplicarTransform();
+    } else if (pointers.size === 2 && pinchInicial) {
+      const [a, b] = Array.from(pointers.values());
+      const nuevaDist = distancia(a, b);
+      scale = Math.max(0.3, Math.min(4, pinchInicial.scale * (nuevaDist / pinchInicial.dist)));
+      aplicarTransform();
+    }
+  });
+  function soltar(e){
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchInicial = null;
+  }
+  overlayWrap.addEventListener("pointerup", soltar);
+  overlayWrap.addEventListener("pointercancel", soltar);
+  overlayWrap.addEventListener("dblclick", resetTransform);
+
+  (async function init(){
+    db = await abrirDB();
+    planos = await todos(db);
+    render();
+    await iniciarCamara();
+  })();
+})();
+</script>
+</body>
+</html>
