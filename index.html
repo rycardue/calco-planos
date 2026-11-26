@@ -165,11 +165,25 @@
       req.onerror = () => reject(req.error);
     });
   }
-  function agregar(db, file, orden, extra){
+  function archivoADataURL(blobOArchivo){
     return new Promise((resolve, reject) => {
-      const registro = Object.assign({ nombre: file.name || "plano", blob: file, hecho: false, orden }, extra || {});
+      const lector = new FileReader();
+      lector.onload = () => resolve(lector.result);
+      lector.onerror = () => reject(lector.error || new Error("no se pudo leer el archivo"));
+      lector.readAsDataURL(blobOArchivo);
+    });
+  }
+  async function dataURLABlob(dataUrl){
+    const resp = await fetch(dataUrl);
+    return await resp.blob();
+  }
+  function agregar(db, registro){
+    return new Promise((resolve, reject) => {
       const req = db.transaction(STORE_PLANOS, "readwrite").objectStore(STORE_PLANOS).add(registro);
       req.onsuccess = () => resolve();
+      // Safari/WebKit puede fallar al clonar Blob/File directamente en IndexedDB
+      // ("Error preparing Blob/File data..."); por eso aquí ya no se guardan blobs,
+      // solo texto (data URL), que sí se clona bien en todos los navegadores.
       req.onerror = () => reject(req.error || new Error("add() falló"));
     });
   }
@@ -195,9 +209,9 @@
       req.onerror = () => reject(req.error);
     });
   }
-  function agregarCaptura(db, blob, tipo, planoNombre){
+  function agregarCaptura(db, registro){
     return new Promise((resolve, reject) => {
-      const req = db.transaction(STORE_CAPS, "readwrite").objectStore(STORE_CAPS).add({ blob, tipo, planoNombre: planoNombre || "", ts: Date.now() });
+      const req = db.transaction(STORE_CAPS, "readwrite").objectStore(STORE_CAPS).add(registro);
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error || new Error("No se pudo guardar la captura en el visor."));
     });
@@ -247,7 +261,6 @@
 
   let db, planos = [], idx = 0, capturas = [];
   let stream = null, facing = "environment";
-  let objectUrl = null;
   let scale = 1, tx = 0, ty = 0;
   const pointers = new Map();
   let drawerTab = "planos";
@@ -321,12 +334,10 @@
       notaBarEl.classList.add("hidden");
     }
 
-    try {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      objectUrl = URL.createObjectURL(p.blob);
-      overlayImg.src = objectUrl;
-    } catch (e) {
-      mostrarMensaje("No se pudo mostrar este plano: " + e.message);
+    if (p.datos) {
+      overlayImg.src = p.datos;
+    } else {
+      mostrarMensaje("Este plano no tiene imagen guardada.");
     }
     if (drawerTab === "planos") renderThumbs();
   }
@@ -344,7 +355,7 @@
       const row = document.createElement("div");
       row.className = "thumbRow" + (i === idx ? " activa" : "") + (p.hecho ? " hecho" : "");
       const img = document.createElement("img");
-      try { img.src = URL.createObjectURL(p.blob); } catch (e) {}
+      if (p.datos) img.src = p.datos;
       const info = document.createElement("div");
       info.className = "info";
       const nombre = document.createElement("div");
@@ -376,7 +387,7 @@
   function nombreArchivoCaptura(c){
     const fecha = new Date(c.ts);
     const sello = fecha.toISOString().replace(/[:.]/g, "-");
-    const ext = c.tipo === "foto" ? "jpg" : (c.blob.type && c.blob.type.includes("mp4") ? "mp4" : "webm");
+    const ext = c.tipo === "foto" ? "jpg" : ((c.mime || "").includes("mp4") ? "mp4" : "webm");
     return "calco-" + sello + "." + ext;
   }
 
@@ -395,7 +406,7 @@
       let miniatura;
       if (c.tipo === "foto") {
         miniatura = document.createElement("img");
-        try { miniatura.src = URL.createObjectURL(c.blob); } catch (e) {}
+        if (c.datos) miniatura.src = c.datos;
       } else {
         miniatura = document.createElement("div");
         miniatura.className = "miniIcono";
@@ -415,7 +426,7 @@
       btnGuardar.className = "accion";
       btnGuardar.textContent = "⬇";
       btnGuardar.title = "Guardar en el teléfono";
-      btnGuardar.addEventListener("click", (e) => { e.stopPropagation(); guardarArchivo(c.blob, nombreArchivoCaptura(c)); });
+      btnGuardar.addEventListener("click", (e) => { e.stopPropagation(); guardarArchivo(c.datos, nombreArchivoCaptura(c)); });
       const btnBorrar = document.createElement("button");
       btnBorrar.className = "accion";
       btnBorrar.textContent = "🗑";
@@ -478,8 +489,8 @@
         const r = await fetch(carpeta + "/" + it.archivo, { cache: "no-store" });
         if (!r.ok) throw new Error("falta la imagen " + it.archivo);
         const blob = await r.blob();
-        const file = new File([blob], it.archivo, { type: blob.type || "image/svg+xml" });
-        await agregar(db, file, orden++, { nombre: it.nombre, duracion: it.duracion, nota: it.nota });
+        const datos = await archivoADataURL(blob);
+        await agregar(db, { nombre: it.nombre, datos, tipo: blob.type || "image/svg+xml", hecho: false, orden: orden++, duracion: it.duracion, nota: it.nota });
       }
       planos = await todos(db);
       idx = 0;
@@ -568,7 +579,8 @@
       const yaHabia = planos.length > 0;
       let orden = planos.length;
       for (const file of files) {
-        await agregar(db, file, orden++);
+        const datos = await archivoADataURL(file);
+        await agregar(db, { nombre: file.name || "plano", datos, tipo: file.type, hecho: false, orden: orden++ });
       }
       planos = await todos(db);
       if (!yaHabia) idx = 0;
@@ -627,7 +639,14 @@
     setTimeout(() => { flashEl.style.opacity = "0"; }, 90);
   }
 
-  async function guardarArchivo(blob, nombreSugerido){
+  async function guardarArchivo(datos, nombreSugerido){
+    let blob;
+    try {
+      blob = await dataURLABlob(datos);
+    } catch (e) {
+      mostrarMensaje("No se pudo preparar el archivo para guardar: " + e.message);
+      return;
+    }
     try {
       const file = new File([blob], nombreSugerido, { type: blob.type });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -656,19 +675,17 @@
       canvas.width = cam.videoWidth;
       canvas.height = cam.videoHeight;
       canvas.getContext("2d").drawImage(cam, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(async (blob) => {
-        if (!blob) { mostrarMensaje("No se pudo capturar la foto."); return; }
-        destelloPantalla();
-        const nombrePlano = planos[idx] ? planos[idx].nombre : "";
-        try {
-          await agregarCaptura(db, blob, "foto", nombrePlano);
-          capturas = await listarCapturas(db);
-          if (drawerTab === "capturas") renderCapturas();
-        } catch (e) {
-          mostrarMensaje("La foto se hizo pero no se pudo guardar en el visor: " + e.message);
-        }
-        guardarArchivo(blob, "calco-foto.jpg");
-      }, "image/jpeg", 0.92);
+      const datos = canvas.toDataURL("image/jpeg", 0.92);
+      destelloPantalla();
+      const nombrePlano = planos[idx] ? planos[idx].nombre : "";
+      try {
+        await agregarCaptura(db, { datos, tipo: "foto", mime: "image/jpeg", planoNombre: nombrePlano, ts: Date.now() });
+        capturas = await listarCapturas(db);
+        if (drawerTab === "capturas") renderCapturas();
+      } catch (e) {
+        mostrarMensaje("La foto se hizo pero no se pudo guardar en el visor: " + e.message);
+      }
+      guardarArchivo(datos, "calco-foto.jpg");
     } catch (e) {
       mostrarMensaje("No se pudo tomar la foto: " + e.message);
     }
@@ -709,15 +726,22 @@
         const blob = new Blob(chunks, { type: tipoFinal });
         chunks = [];
         const nombrePlano = planos[idx] ? planos[idx].nombre : "";
+        let datos;
         try {
-          await agregarCaptura(db, blob, "video", nombrePlano);
+          datos = await archivoADataURL(blob);
+        } catch (e) {
+          mostrarMensaje("El vídeo se grabó pero no se pudo procesar: " + e.message);
+          return;
+        }
+        try {
+          await agregarCaptura(db, { datos, tipo: "video", mime: tipoFinal, planoNombre: nombrePlano, ts: Date.now() });
           capturas = await listarCapturas(db);
           if (drawerTab === "capturas") renderCapturas();
         } catch (e) {
           mostrarMensaje("El vídeo se grabó pero no se pudo guardar en el visor: " + e.message);
         }
         const ext = tipoFinal.includes("mp4") ? "mp4" : "webm";
-        guardarArchivo(blob, "calco-video." + ext);
+        guardarArchivo(datos, "calco-video." + ext);
       };
       try {
         mediaRecorder.start();
