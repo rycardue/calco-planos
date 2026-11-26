@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  
+<defs>
+  <filter id="halo" x="-50%" y="-50%" width="200%" height="200%">
+    <feMorphology operator="dilate" radius="5"/>
+    <feFlood flood-color="#000"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+    <feMerge>
+      <feMergeNode/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+</defs>
+  <g filter="url(#halo)">
+    <line x1="360" y1="0" x2="360" y2="1920" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/><line x1="720" y1="0" x2="720" y2="1920" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/><line x1="0" y1="640" x2="1080" y2="640" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/><line x1="0" y1="1280" x2="1080" y2="1280" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/>
+    <rect x="24" y="24" width="1032" height="1872" rx="36" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <circle cx="540" cy="576" r="120" fill="none" stroke="#fff" stroke-width="8"/><line x1="670" y1="576" x2="715" y2="576" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="631.9238815542512" y1="667.9238815542511" x2="663.7436867076458" y2="699.7436867076458" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="540" y1="706" x2="540" y2="751" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="448.0761184457488" y1="667.9238815542512" x2="416.2563132923542" y2="699.7436867076458" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="410" y1="576" x2="365" y2="576" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="448.0761184457488" y1="484.0761184457488" x2="416.25631329235415" y2="452.2563132923542" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="540" y1="446" x2="540" y2="401" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="631.9238815542511" y1="484.0761184457488" x2="663.7436867076458" y2="452.25631329235415" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <line x1="540" y1="1382.3999999999999" x2="540" y2="806.4" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 14"/>
+          <line x1="540" y1="806.4" x2="559.2897646192439" y2="836.7958053180726" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+          <line x1="540" y1="806.4" x2="520.7102353807561" y2="836.7958053180726" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <rect x="60" y="70" width="960" height="70" rx="22" fill="#000" fill-opacity=".52"/><text x="540" y="122" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial,sans-serif" font-size="50" font-weight="700" fill="#fff">12. Cielo / exterior, cambio de luz</text>
+    <rect x="60" y="1700" width="960" height="70" rx="22" fill="#000" fill-opacity=".52"/><text x="540" y="1752" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#fff">⏱ 4 s   ·   Barrido vertical hacia arriba (tilt up)</text>
+  </g>
+</svg>

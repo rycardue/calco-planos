@@ -1,0 +1,92 @@
+[
+  {
+    "archivo": "01.svg",
+    "nombre": "1. Gancho: tu mejor momento de hoy",
+    "duracion": "2–3 s",
+    "nota": "Estático, muy cerca, sin avisar antes"
+  },
+  {
+    "archivo": "02.svg",
+    "nombre": "2. Despertar: móvil / alarma en la mesilla",
+    "duracion": "3 s",
+    "nota": "Estático, plano muy cercano"
+  },
+  {
+    "archivo": "03.svg",
+    "nombre": "3. Te levantas de la cama",
+    "duracion": "4 s",
+    "nota": "Paneo lento siguiéndote al levantarte"
+  },
+  {
+    "archivo": "04.svg",
+    "nombre": "4. Hablas a cámara (espejo / selfie)",
+    "duracion": "6–8 s",
+    "nota": "Estático, cara centrada arriba del todo"
+  },
+  {
+    "archivo": "05.svg",
+    "nombre": "5. Manos preparando café / desayuno",
+    "duracion": "4 s",
+    "nota": "Cenital estático, manos entran y salen"
+  },
+  {
+    "archivo": "06.svg",
+    "nombre": "6. Primer plano de la comida o bebida",
+    "duracion": "3 s",
+    "nota": "Muy cerca, que se note textura o vapor"
+  },
+  {
+    "archivo": "07.svg",
+    "nombre": "7. Sales de casa, cuerpo entero alejándose",
+    "duracion": "4 s",
+    "nota": "Estático o zoom muy suave hacia dentro"
+  },
+  {
+    "archivo": "08.svg",
+    "nombre": "8. Caminando por la calle",
+    "duracion": "5 s",
+    "nota": "Travelling lateral: tú te mueves a su lado"
+  },
+  {
+    "archivo": "09.svg",
+    "nombre": "9. Llegada: plano general del sitio",
+    "duracion": "4–5 s",
+    "nota": "Panorámica lenta, izquierda a derecha"
+  },
+  {
+    "archivo": "10.svg",
+    "nombre": "10. Detalle de manos en la actividad principal",
+    "duracion": "4 s",
+    "nota": "Estático, muy cerca de las manos"
+  },
+  {
+    "archivo": "11.svg",
+    "nombre": "11. Conversación con alguien",
+    "duracion": "6 s",
+    "nota": "Estático, plano medio de los dos"
+  },
+  {
+    "archivo": "12.svg",
+    "nombre": "12. Cielo / exterior, cambio de luz",
+    "duracion": "4 s",
+    "nota": "Barrido vertical hacia arriba (tilt up)"
+  },
+  {
+    "archivo": "13.svg",
+    "nombre": "13. Vuelta a casa, de espaldas caminando",
+    "duracion": "4 s",
+    "nota": "Travelling por detrás, siguiéndote"
+  },
+  {
+    "archivo": "14.svg",
+    "nombre": "14. Cena o relax en casa",
+    "duracion": "5 s",
+    "nota": "Cenital, estático"
+  },
+  {
+    "archivo": "15.svg",
+    "nombre": "15. Cierre: reflexión final a cámara",
+    "duracion": "6–8 s",
+    "nota": "Estático, cara centrada, frase de cierre"
+  }
+]

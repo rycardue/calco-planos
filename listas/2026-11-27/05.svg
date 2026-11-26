@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  
+<defs>
+  <filter id="halo" x="-50%" y="-50%" width="200%" height="200%">
+    <feMorphology operator="dilate" radius="5"/>
+    <feFlood flood-color="#000"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+    <feMerge>
+      <feMergeNode/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+</defs>
+  <g filter="url(#halo)">
+    <line x1="360" y1="0" x2="360" y2="1920" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/><line x1="720" y1="0" x2="720" y2="1920" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/><line x1="0" y1="640" x2="1080" y2="640" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/><line x1="0" y1="1280" x2="1080" y2="1280" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/>
+    <rect x="24" y="24" width="1032" height="1872" rx="36" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <rect x="318" y="803.9999999999999" width="184.8" height="235.20000000000002" rx="75.6" fill="none" stroke="#fff" stroke-width="8"/><line x1="341.09999999999997" y1="803.9999999999999" x2="341.09999999999997" y2="690.5999999999999" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="387.29999999999995" y1="803.9999999999999" x2="387.29999999999995" y2="690.5999999999999" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="433.5" y1="803.9999999999999" x2="433.5" y2="690.5999999999999" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="479.7" y1="803.9999999999999" x2="479.7" y2="690.5999999999999" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="702" cy="960" r="110" fill="none" stroke="#fff" stroke-width="8"/><path d="M 802.2036587784401 912.9227024433899 A 49.5 49.5 0 0 1 802.2036587784401 1007.0772975566101" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    
+    <rect x="60" y="70" width="960" height="70" rx="22" fill="#000" fill-opacity=".52"/><text x="540" y="122" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial,sans-serif" font-size="50" font-weight="700" fill="#fff">5. Manos preparando café / desayuno</text>
+    <rect x="60" y="1700" width="960" height="70" rx="22" fill="#000" fill-opacity=".52"/><text x="540" y="1752" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#fff">⏱ 4 s   ·   Cenital estático, manos entran y salen</text>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  
+<defs>
+  <filter id="halo" x="-50%" y="-50%" width="200%" height="200%">
+    <feMorphology operator="dilate" radius="5"/>
+    <feFlood flood-color="#000"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+    <feMerge>
+      <feMergeNode/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+</defs>
+  <g filter="url(#halo)">
+    <line x1="360" y1="0" x2="360" y2="1920" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/><line x1="720" y1="0" x2="720" y2="1920" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/><line x1="0" y1="640" x2="1080" y2="640" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/><line x1="0" y1="1280" x2="1080" y2="1280" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 12"/>
+    <rect x="24" y="24" width="1032" height="1872" rx="36" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <circle cx="540" cy="806.4" r="72" fill="none" stroke="#fff" stroke-width="8"/><line x1="540" y1="890.4" x2="540" y2="1106.4" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="540" y1="938.4" x2="432" y2="1082.4" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="540" y1="938.4" x2="648" y2="1082.4" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="540" y1="1106.4" x2="456" y2="1370.4" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="540" y1="1106.4" x2="624" y2="1370.4" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <line x1="194.4" y1="1497.6000000000001" x2="885.5999999999999" y2="1497.6000000000001" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 14"/>
+          <line x1="885.5999999999999" y1="1497.6000000000001" x2="855.2041946819273" y2="1516.889764619244" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+          <line x1="885.5999999999999" y1="1497.6000000000001" x2="855.2041946819273" y2="1478.3102353807562" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <rect x="60" y="70" width="960" height="70" rx="22" fill="#000" fill-opacity=".52"/><text x="540" y="122" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial,sans-serif" font-size="50" font-weight="700" fill="#fff">8. Caminando por la calle</text>
+    <rect x="60" y="1700" width="960" height="70" rx="22" fill="#000" fill-opacity=".52"/><text x="540" y="1752" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#fff">⏱ 5 s   ·   Travelling lateral: tú te mueves a su lado</text>
+  </g>
+</svg>
