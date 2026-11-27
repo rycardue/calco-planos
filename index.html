@@ -504,7 +504,7 @@
         if (!r.ok) throw new Error("falta la imagen " + it.archivo);
         const blob = await r.blob();
         const datos = await archivoADataURL(blob);
-        await agregar(db, { nombre: it.nombre, datos, tipo: blob.type || "image/svg+xml", hecho: false, orden: orden++, duracion: it.duracion, nota: it.nota });
+        await agregar(db, { nombre: it.nombre, datos, tipo: blob.type || "image/jpeg", hecho: false, orden: orden++, duracion: it.duracion, nota: it.nota });
       }
       planos = await todos(db);
       idx = 0;

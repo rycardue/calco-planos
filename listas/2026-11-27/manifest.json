@@ -1,92 +1,92 @@
 [
   {
-    "archivo": "01.svg",
-    "nombre": "1. Gancho: tu mejor momento de hoy",
+    "archivo": "01.jpg",
+    "nombre": "1. Gancho: algo apetecible muy de cerca",
     "duracion": "2–3 s",
-    "nota": "Estático, muy cerca, sin avisar antes"
+    "nota": "Primer segundo del vídeo. Pon la cámara casi pegada a algo que se esté preparando (echar miel, azúcar, verter algo en un vaso...). Que se vean burbujas, textura o movimiento. Cámara fija, sin avisar antes de grabar, sin hablar."
   },
   {
-    "archivo": "02.svg",
-    "nombre": "2. Despertar: móvil / alarma en la mesilla",
+    "archivo": "02.jpg",
+    "nombre": "2. Despertar: la cama justo al abrir los ojos",
     "duracion": "3 s",
-    "nota": "Estático, plano muy cercano"
+    "nota": "Grábate a ti mismo en la cama recién despierto, cámara fija a la altura del colchón, que se vea la mesilla con el móvil o el despertador. Si quieres, añade luego en el montaje la hora encima, tipo '7:00'. No muevas la cámara."
   },
   {
-    "archivo": "03.svg",
-    "nombre": "3. Te levantas de la cama",
+    "archivo": "03.jpg",
+    "nombre": "3. Te levantas y abres la cortina/persiana",
     "duracion": "4 s",
-    "nota": "Paneo lento siguiéndote al levantarte"
+    "nota": "Cuerpo entero, de espaldas. Levántate de la cama y ve hacia la ventana a abrir la cortina o subir la persiana, como si entrara la luz del día. La cámara te sigue con un paneo lento, sin cortes."
   },
   {
-    "archivo": "04.svg",
-    "nombre": "4. Hablas a cámara (espejo / selfie)",
+    "archivo": "04.jpg",
+    "nombre": "4. Te preparas delante del espejo (baño)",
     "duracion": "6–8 s",
-    "nota": "Estático, cara centrada arriba del todo"
+    "nota": "Ponte frente al espejo del baño, cámara a la altura de la cara. En esta imagen de referencia no se ve la cara (es de otro vídeo), pero tú sí mira directo al objetivo y cuenta en una frase qué vas a hacer hoy, como si hablaras con un amigo."
   },
   {
-    "archivo": "05.svg",
-    "nombre": "5. Manos preparando café / desayuno",
+    "archivo": "05.jpg",
+    "nombre": "5. Manos preparando el desayuno (cenital)",
     "duracion": "4 s",
-    "nota": "Cenital estático, manos entran y salen"
+    "nota": "Cámara justo encima de la sartén o la encimera, mirando hacia abajo. Tus manos entran y salen del encuadre haciendo algo real: cascar un huevo, echar café, cortar fruta. No se te ve la cara, solo las manos y la comida."
   },
   {
-    "archivo": "06.svg",
-    "nombre": "6. Primer plano de la comida o bebida",
+    "archivo": "06.jpg",
+    "nombre": "6. Primer plano del plato ya listo",
     "duracion": "3 s",
-    "nota": "Muy cerca, que se note textura o vapor"
+    "nota": "Acércate mucho al plato o la taza terminados, que se note el vapor, el brillo o la textura. Cámara fija, sin manos esta vez, solo la comida llenando toda la pantalla."
   },
   {
-    "archivo": "07.svg",
-    "nombre": "7. Sales de casa, cuerpo entero alejándose",
+    "archivo": "07.jpg",
+    "nombre": "7. Sales de casa: cuerpo entero, de espaldas",
     "duracion": "4 s",
-    "nota": "Estático o zoom muy suave hacia dentro"
+    "nota": "Alguien te graba (o pones el móvil apoyado) mientras sales y te alejas caminando por la calle, cuerpo entero, de espaldas. Añade luego en el montaje la hora a la que sales, tipo '2:00pm · salgo'."
   },
   {
-    "archivo": "08.svg",
-    "nombre": "8. Caminando por la calle",
+    "archivo": "08.jpg",
+    "nombre": "8. Caminando por la calle (plano general)",
     "duracion": "5 s",
-    "nota": "Travelling lateral: tú te mueves a su lado"
+    "nota": "Plano más abierto de la calle o el sitio por el que caminas (un mercado, una tienda, una plaza). La cámara se mueve en travelling lateral a tu lado, sin seguirte de cerca: se trata de mostrar el sitio."
   },
   {
-    "archivo": "09.svg",
+    "archivo": "09.jpg",
     "nombre": "9. Llegada: plano general del sitio",
     "duracion": "4–5 s",
-    "nota": "Panorámica lenta, izquierda a derecha"
+    "nota": "Al llegar a donde vas, para y graba el lugar entero antes de entrar: la fachada, la calle, el ambiente. Panorámica lenta de izquierda a derecha, sin que salgas tú en el plano."
   },
   {
-    "archivo": "10.svg",
-    "nombre": "10. Detalle de manos en la actividad principal",
+    "archivo": "10.jpg",
+    "nombre": "10. Manos haciendo la actividad principal",
     "duracion": "4 s",
-    "nota": "Estático, muy cerca de las manos"
+    "nota": "Ya en la actividad (comiendo, trabajando, jugando...), acércate a tus manos haciendo la acción concreta. Plano medio-cerca, cámara fija, se puede ver parte de la cara pero el centro son las manos."
   },
   {
-    "archivo": "11.svg",
-    "nombre": "11. Conversación con alguien",
+    "archivo": "11.jpg",
+    "nombre": "11. Saludas o hablas con alguien",
     "duracion": "6 s",
-    "nota": "Estático, plano medio de los dos"
+    "nota": "Plano medio de ti y de la otra persona, cámara a la altura de los ojos, fija. Puede ser solo el saludo ('¡hola!') o un trozo corto de conversación real, sin mirar a cámara."
   },
   {
-    "archivo": "12.svg",
-    "nombre": "12. Cielo / exterior, cambio de luz",
+    "archivo": "12.jpg",
+    "nombre": "12. Cielo o exterior, cambio de luz",
     "duracion": "4 s",
-    "nota": "Barrido vertical hacia arriba (tilt up)"
+    "nota": "Apunta la cámara hacia arriba, al cielo o a las copas de los árboles, con un barrido lento de abajo hacia arriba (tilt up). Sirve como transición entre dos momentos del día."
   },
   {
-    "archivo": "13.svg",
-    "nombre": "13. Vuelta a casa, de espaldas caminando",
+    "archivo": "13.jpg",
+    "nombre": "13. Vuelta a casa: tus pasos por la calle",
     "duracion": "4 s",
-    "nota": "Travelling por detrás, siguiéndote"
+    "nota": "Cámara en tu mano apuntando hacia abajo, a tus propios pies mientras caminas de vuelta (cruzando un paso de cebra, una acera). Si prefieres, cambia a plano de espaldas con alguien grabándote, como en el 7."
   },
   {
-    "archivo": "14.svg",
+    "archivo": "14.jpg",
     "nombre": "14. Cena o relax en casa",
     "duracion": "5 s",
-    "nota": "Cenital, estático"
+    "nota": "Ya en casa, de noche: tú comiendo algo o viendo algo en el portátil/móvil en la mesa, cámara fija desde un lado un poco por encima, ambiente tranquilo y luz cálida."
   },
   {
-    "archivo": "15.svg",
+    "archivo": "15.jpg",
     "nombre": "15. Cierre: reflexión final a cámara",
     "duracion": "6–8 s",
-    "nota": "Estático, cara centrada, frase de cierre"
+    "nota": "Ya en la cama o sentado tranquilo, cámara fija a la altura de la cara (aunque en esta foto de referencia no se vea, aquí sí hablas tú). Cierra el día con una frase corta mirando directo al objetivo, tipo 'así ha sido mi día'."
   }
 ]
