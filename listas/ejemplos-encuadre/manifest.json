@@ -1,0 +1,10 @@
+[
+  { "archivo": "01.jpg", "nombre": "Plano a la altura de los ojos", "nota": "De frente, cámara a la altura de la cara, hablando directo al objetivo. Para presentaciones y cierres." },
+  { "archivo": "02.jpg", "nombre": "Plano cenital (desde arriba)", "nota": "Cámara justo encima mirando hacia abajo. Ideal para manos cocinando o manualidades." },
+  { "archivo": "03.jpg", "nombre": "Cuerpo entero de espaldas", "nota": "Te sigue por detrás, cuerpo entero visible. Para salidas, llegadas y desplazamientos." },
+  { "archivo": "04.jpg", "nombre": "Primer plano con textura", "nota": "Muy de cerca, que se note el detalle (vapor, líquido, textura). Para comida o detalles." },
+  { "archivo": "05.jpg", "nombre": "Contrapicado hacia el cielo", "nota": "Cámara apuntando hacia arriba. Sirve como transición entre dos momentos del día." },
+  { "archivo": "06.jpg", "nombre": "Punto de vista de tus propios pies", "nota": "Cámara mirando hacia tus pies mientras caminas. Da sensación de estar ahí." },
+  { "archivo": "07.jpg", "nombre": "Plano medio entre dos personas", "nota": "Cámara a la altura de los ojos entre tú y la otra persona. Para charlas y saludos." },
+  { "archivo": "08.jpg", "nombre": "Plano general de ambiente", "nota": "Plano abierto del lugar, sin que tú seas el centro. Para situar dónde estás." }
+]

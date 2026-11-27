@@ -34,6 +34,10 @@
   #controlsRow label{display:flex; align-items:center; gap:8px; font-size:12px; color:#ccc; flex:1;}
   #opacity{flex:1; width:100%;}
   #controlsRow button{background:transparent; border:none; color:#fff; font-size:20px; padding:4px 6px;}
+  #zoomRow{display:flex; align-items:center; gap:10px; background:var(--bar-bg); border-radius:12px; padding:8px 12px; margin-top:8px;}
+  #zoomRow.hidden{display:none;}
+  #zoomRow label{display:flex; align-items:center; gap:8px; font-size:12px; color:#ccc; flex:1;}
+  #zoom{flex:1; width:100%;}
   button{cursor:pointer;}
   #fileInput, #videoInput{display:none;}
   #progresoVideo{position:fixed; left:12px; right:12px; bottom:230px; background:rgba(0,0,0,.75); color:#fff; padding:12px 14px; border-radius:10px; font-size:13px; z-index:55; text-align:center;}
@@ -111,6 +115,9 @@
       <label>Opacidad <input id="opacity" type="range" min="10" max="90" value="45"></label>
       <button id="btnReset" title="Centrar plano">⟲</button>
       <button id="btnFlip" title="Cambiar cámara">🔄</button>
+    </div>
+    <div id="zoomRow" class="hidden">
+      <label>Zoom <input id="zoom" type="range" min="1" max="1" step="0.1" value="1"></label>
     </div>
   </div>
 
@@ -263,6 +270,8 @@
   const progresoBarra = document.getElementById("progresoBarra");
   const msgEl = document.getElementById("msg");
   const opacityInput = document.getElementById("opacity");
+  const zoomRow = document.getElementById("zoomRow");
+  const zoomInput = document.getElementById("zoom");
   const btnDone = document.getElementById("btnDone");
   const btnAdd = document.getElementById("btnAdd");
   const btnClear = document.getElementById("btnClear");
@@ -275,6 +284,7 @@
 
   let db, planos = [], idx = 0, capturas = [];
   let stream = null, facing = "environment";
+  let camaras = [], camaraIdx = -1;
   let scale = 1, tx = 0, ty = 0;
   const pointers = new Map();
   let drawerTab = "planos";
@@ -287,7 +297,55 @@
     mostrarMensaje._t = setTimeout(() => msgEl.classList.add("hidden"), 7000);
   }
 
-  async function iniciarCamara(){
+  async function listarCamaras(){
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const vids = devices.filter(d => d.kind === "videoinput");
+      // las traseras primero (suelen dar mejor imagen), la frontal al final
+      vids.sort((a, b) => {
+        const peso = (d) => /front|frontal/i.test(d.label) ? 2 : (/back|trase|rear/i.test(d.label) ? 0 : 1);
+        return peso(a) - peso(b);
+      });
+      camaras = vids;
+    } catch (e) { /* si no se puede enumerar, nos quedamos con el toggle sencillo */ }
+  }
+
+  function etiquetaCamara(c){
+    if (!c || !c.label) return "";
+    return c.label.replace(/^camera2?\s*\d*,?\s*/i, "").replace(/\bfacing\b/i, "").trim();
+  }
+
+  function actualizarZoomUI(){
+    let caps = null;
+    try {
+      const track = stream && stream.getVideoTracks()[0];
+      caps = track && track.getCapabilities ? track.getCapabilities() : null;
+    } catch (e) { caps = null; }
+    if (caps && caps.zoom && caps.zoom.max > caps.zoom.min) {
+      const track = stream.getVideoTracks()[0];
+      zoomInput.min = caps.zoom.min;
+      zoomInput.max = caps.zoom.max;
+      zoomInput.step = caps.zoom.step || 0.1;
+      let actual = caps.zoom.min;
+      try { actual = (track.getSettings() || {}).zoom || caps.zoom.min; } catch (e) {}
+      zoomInput.value = actual;
+      zoomRow.classList.remove("hidden");
+    } else {
+      zoomRow.classList.add("hidden");
+    }
+  }
+
+  zoomInput.addEventListener("input", async () => {
+    const track = stream && stream.getVideoTracks()[0];
+    if (!track) return;
+    try {
+      await track.applyConstraints({ advanced: [{ zoom: Number(zoomInput.value) }] });
+    } catch (e) {
+      mostrarMensaje("Este teléfono no deja cambiar el zoom por aquí: " + e.message);
+    }
+  });
+
+  async function iniciarCamara(deviceId){
     if (stream) stream.getTracks().forEach(t => t.stop());
     if (!window.isSecureContext) {
       mostrarMensaje("Esta página no está en HTTPS, así que el navegador no permite usar la cámara aquí.");
@@ -297,18 +355,33 @@
       mostrarMensaje("Este navegador no soporta acceso a la cámara desde una página web.");
       return;
     }
+    const videoConstraint = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: facing };
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: true });
     } catch (e1) {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+        stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
         mostrarMensaje("Cámara activa sin micrófono (sin permiso de audio). Los vídeos se grabarán mudos.");
       } catch (e2) {
+        if (deviceId) {
+          // la cámara recordada de la última vez ya no existe aquí (otro navegador/móvil): usamos la de por defecto
+          return iniciarCamara();
+        }
         mostrarMensaje("Sin acceso a la cámara: " + e2.message + ". Revisa los permisos de esta página.");
         return;
       }
     }
     cam.srcObject = stream;
+    await listarCamaras();
+    let idActual = null;
+    try {
+      const track = stream.getVideoTracks()[0];
+      const settings = track && track.getSettings ? track.getSettings() : {};
+      idActual = deviceId || settings.deviceId || null;
+      camaraIdx = camaras.findIndex(c => c.deviceId === idActual);
+    } catch (e) { camaraIdx = -1; }
+    if (idActual) { try { localStorage.setItem("calco-camara", idActual); } catch (e) {} }
+    actualizarZoomUI();
   }
 
   function aplicarTransform(){
@@ -438,7 +511,7 @@
       const btnGuardar = document.createElement("button");
       btnGuardar.className = "accion";
       btnGuardar.textContent = "⬇";
-      btnGuardar.title = "Guardar en el teléfono";
+      btnGuardar.title = "Guardar o compartir (elige Drive para subirlo a tu carpeta de Brutos)";
       btnGuardar.addEventListener("click", (e) => { e.stopPropagation(); guardarArchivo(c.datos, nombreArchivoCaptura(c)); });
       const btnBorrar = document.createElement("button");
       btnBorrar.className = "accion";
@@ -547,10 +620,17 @@
   });
 
   document.getElementById("btnReset").addEventListener("click", resetTransform);
-  document.getElementById("btnFlip").addEventListener("click", () => {
+  document.getElementById("btnFlip").addEventListener("click", async () => {
     if (grabando) { mostrarMensaje("Para la grabación antes de cambiar de cámara."); return; }
-    facing = facing === "environment" ? "user" : "environment";
-    iniciarCamara();
+    if (camaras.length > 1) {
+      const siguiente = (camaraIdx + 1 + camaras.length) % camaras.length;
+      await iniciarCamara(camaras[siguiente].deviceId);
+      const etiqueta = etiquetaCamara(camaras[siguiente]);
+      mostrarMensaje("Cámara " + (siguiente + 1) + "/" + camaras.length + (etiqueta ? " · " + etiqueta : ""));
+    } else {
+      facing = facing === "environment" ? "user" : "environment";
+      await iniciarCamara();
+    }
   });
   opacityInput.addEventListener("input", () => {
     overlayImg.style.opacity = (opacityInput.value / 100).toString();
@@ -792,14 +872,7 @@
     setTimeout(() => { flashEl.style.opacity = "0"; }, 90);
   }
 
-  async function guardarArchivo(datos, nombreSugerido){
-    let blob;
-    try {
-      blob = await dataURLABlob(datos);
-    } catch (e) {
-      mostrarMensaje("No se pudo preparar el archivo para guardar: " + e.message);
-      return;
-    }
+  async function compartirOAbrir(blob, nombreSugerido){
     try {
       const file = new File([blob], nombreSugerido, { type: blob.type });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -816,6 +889,17 @@
     } catch (e) {
       mostrarMensaje("No se pudo abrir el archivo para guardarlo: " + e.message);
     }
+  }
+
+  async function guardarArchivo(datos, nombreSugerido){
+    let blob;
+    try {
+      blob = await dataURLABlob(datos);
+    } catch (e) {
+      mostrarMensaje("No se pudo preparar el archivo para guardar: " + e.message);
+      return;
+    }
+    await compartirOAbrir(blob, nombreSugerido);
   }
 
   btnPhoto.addEventListener("click", async () => {
@@ -879,22 +963,19 @@
         const blob = new Blob(chunks, { type: tipoFinal });
         chunks = [];
         const nombrePlano = planos[idx] ? planos[idx].nombre : "";
-        let datos;
+        const ext = tipoFinal.includes("mp4") ? "mp4" : "webm";
+        // Se comparte directo desde el blob (sin pasar antes por base64): con vídeos largos,
+        // convertir a base64 primero puede tardar mucho o colgar el móvil. Si eliges Drive en
+        // el panel de compartir, se sube directa ahí sin pasos extra.
+        compartirOAbrir(blob, "calco-video." + ext);
         try {
-          datos = await archivoADataURL(blob);
-        } catch (e) {
-          mostrarMensaje("El vídeo se grabó pero no se pudo procesar: " + e.message);
-          return;
-        }
-        try {
+          const datos = await archivoADataURL(blob);
           await agregarCaptura(db, { datos, tipo: "video", mime: tipoFinal, planoNombre: nombrePlano, ts: Date.now() });
           capturas = await listarCapturas(db);
           if (drawerTab === "capturas") renderCapturas();
         } catch (e) {
-          mostrarMensaje("El vídeo se grabó pero no se pudo guardar en el visor: " + e.message);
+          mostrarMensaje("El vídeo se compartió pero no se pudo guardar también en el historial de Capturas: " + e.message);
         }
-        const ext = tipoFinal.includes("mp4") ? "mp4" : "webm";
-        guardarArchivo(datos, "calco-video." + ext);
       };
       try {
         mediaRecorder.start();
@@ -928,7 +1009,9 @@
       mostrarMensaje("No se pudo abrir el almacén local de este navegador: " + e.message);
     }
     render();
-    await iniciarCamara();
+    let camaraGuardada = null;
+    try { camaraGuardada = localStorage.getItem("calco-camara"); } catch (e) {}
+    await iniciarCamara(camaraGuardada || undefined);
   })();
 })();
 </script>
